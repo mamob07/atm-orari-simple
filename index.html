@@ -8,11 +8,12 @@
         body { font-family: system-ui, sans-serif; margin: 20px; line-height: 1.6; background-color: white; }
         .stop { margin-bottom: 20px; }
         .stop-title { font-weight: bold; margin-bottom: 5px; background-color: #ec702e; color: white; padding: 12px 20px; margin-left: -20px; margin-right: -20px; }
-        .line { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #eee; }
+        .line-header { display: grid; grid-template-columns: 60px 1fr auto; padding: 8px 0; border-bottom: 2px solid #ec702e; font-weight: bold; color: #666; font-size: 0.85em; text-transform: uppercase; }
+        .line { display: grid; grid-template-columns: 60px 1fr auto; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; gap: 16px; }
         .line:last-child { border-bottom: none; }
         .line-name { font-weight: bold; }
-        .line-dest { color: #666; margin-left: 10px; }
-        .wait-time { color: #2563eb; font-weight: bold; }
+        .line-dest { color: #666; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .wait-time { color: #2563eb; font-weight: bold; white-space: nowrap; text-align: right; }
         .wait-time.loading { color: #999; }
         .wait-time.error { color: #dc2626; }
         .updated { font-size: 0.85em; color: #888; margin-top: 10px; }
@@ -44,6 +45,11 @@
 
     <div class="stop">
         <div class="stop-title">Via Padova, 353</div>
+        <div class="line-header">
+            <span>Linea</span>
+            <span>Destinazione</span>
+            <span>Attesa</span>
+        </div>
         <div class="line">
             <span class="line-name">44</span>
             <span class="line-dest">C.na Gobba M2</span>
@@ -58,6 +64,11 @@
 
     <div class="stop">
         <div class="stop-title">Via Padova Via Palmanova</div>
+        <div class="line-header">
+            <span>Linea</span>
+            <span>Destinazione</span>
+            <span>Attesa</span>
+        </div>
         <div class="line">
             <span class="line-name">86</span>
             <span class="line-dest">Crescenzago M2</span>
