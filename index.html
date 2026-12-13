@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orari Bus ATM</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 20px; line-height: 1.6; }
+        .stop { margin-bottom: 20px; }
+        .stop-title { font-weight: bold; margin-bottom: 5px; }
+        .line { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #eee; }
+        .line:last-child { border-bottom: none; }
+        .line-name { font-weight: bold; }
+        .line-dest { color: #666; margin-left: 10px; }
+        .wait-time { color: #2563eb; font-weight: bold; }
+        .wait-time.loading { color: #999; }
+        .wait-time.error { color: #dc2626; }
+        .updated { font-size: 0.85em; color: #888; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="stop">
+        <div class="stop-title">Via Padova, 353</div>
+        <div class="line">
+            <span class="line-name">44</span>
+            <span class="line-dest">C.na Gobba M2</span>
+            <span class="wait-time loading" data-stop="12892" data-line="44" data-direction="1">--</span>
+        </div>
+        <div class="line">
+            <span class="line-name">44</span>
+            <span class="line-dest">Q.re Turro</span>
+            <span class="wait-time loading" data-stop="12893" data-line="44" data-direction="0">--</span>
+        </div>
+    </div>
+
+    <div class="stop">
+        <div class="stop-title">Via Padova Via Palmanova</div>
+        <div class="line">
+            <span class="line-name">86</span>
+            <span class="line-dest">Crescenzago M2</span>
+            <span class="wait-time loading" data-stop="13983" data-line="86" data-direction="1">--</span>
+        </div>
+    </div>
+
+    <div class="updated">Aggiornato: <span id="lastUpdate">--</span></div>
+
+    <script>
+        const API_BASE = '/api/arrivi/';
+
+        async function fetchWaitTime(stopId, lineCode, direction) {
+            try {
+                const response = await fetch(API_BASE + stopId);
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const data = await response.json();
+
+                // Find the line with matching code and direction
+                const line = data.lines?.find(item =>
+                    item.code === lineCode && item.direction === direction
+                );
+
+                return line && line.wait ? line.wait : 'N/D';
+            } catch (e) {
+                console.error('Fetch error for stop ' + stopId + ':', e);
+                return 'Errore: ' + e.message;
+            }
+        }
+
+        async function updateAll() {
+            const elements = document.querySelectorAll('.wait-time');
+            const promises = Array.from(elements).map(el => {
+                const stopId = el.dataset.stop;
+                const lineCode = el.dataset.line;
+                const direction = el.dataset.direction;
+
+                return fetchWaitTime(stopId, lineCode, direction).then(wait => {
+                    el.textContent = wait;
+                    el.classList.remove('loading');
+                    if (wait.startsWith('Errore') || wait === 'N/D') {
+                        el.classList.add('error');
+                    }
+                });
+            });
+
+            await Promise.all(promises);
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('it-IT');
+        }
+
+        // Initial load
+        updateAll();
+
+        // Auto-refresh every 30 seconds
+        setInterval(updateAll, 30000);
+    </script>
+</body>
+</html>

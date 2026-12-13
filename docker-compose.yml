@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  atm-bus:
+    build: .
+    container_name: atm-bus
+    ports:
+      - "4001:4001"
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=4001
