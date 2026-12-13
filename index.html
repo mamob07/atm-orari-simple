@@ -19,6 +19,9 @@
         .wait-time { color: #2563eb; font-weight: bold; white-space: nowrap; justify-self: center; display: block; }
         .wait-time.loading { color: #999; }
         .wait-time.error { color: #dc2626; }
+        .wait-time.soon { color: #2563eb; }      /* blu: in arrivo, ≤5 min */
+        .wait-time.medium { color: #b45309; }    /* giallo scuro: 6-15 min */
+        .wait-time.late { color: #dc2626; }      /* rosso: >15 min, no serv., null, errore */
         .updated { font-size: 0.85em; color: #888; margin-top: 10px; }
         .logo { display: block; max-width: 200px; margin: 0 auto 15px auto; }
         .footer-box { display: flex; align-items: center; justify-content: space-between; background-color: #f0f0f0; border-radius: 10px; padding: 4px 16px; margin-top: 20px; font-size: 0.8em; color: #666; position: relative; overflow: visible; }
@@ -137,9 +140,23 @@
 
                 return fetchWaitTime(stopId, lineCode, direction).then(wait => {
                     el.textContent = wait;
-                    el.classList.remove('loading');
-                    if (wait.startsWith('Errore') || wait === 'N/D') {
-                        el.classList.add('error');
+                    el.classList.remove('loading', 'soon', 'medium', 'late', 'error');
+
+                    // Parse wait time to determine color
+                    const lower = wait.toLowerCase();
+                    if (wait.startsWith('Errore') || wait === 'N/D' || lower === 'no serv.' || lower === 'null' || lower === '') {
+                        el.classList.add('late');
+                    } else if (lower === 'in arrivo') {
+                        el.classList.add('soon');
+                    } else {
+                        const mins = parseInt(wait);
+                        if (!isNaN(mins)) {
+                            if (mins <= 5) el.classList.add('soon');
+                            else if (mins <= 15) el.classList.add('medium');
+                            else el.classList.add('late');
+                        } else {
+                            el.classList.add('late');
+                        }
                     }
                 });
             });
