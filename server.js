@@ -17,6 +17,11 @@ app.get('/api/arrivi/:stopId', async (req, res) => {
     }
 });
 
+// Route per /full
+app.get('/full', (req, res) => {
+    res.sendFile(path.join(__dirname, 'full.html'));
+});
+
 // Poi i file statici
 app.use(express.static(path.join(__dirname)));
 
