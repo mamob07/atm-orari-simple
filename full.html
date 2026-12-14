@@ -293,6 +293,8 @@
                 const direction = el.dataset.direction;
 
                 return fetchWaitTime(stopId, lineCode, direction).then(wait => {
+                    // Fix form feed character \f (ASCII 12) that appears as up arrow
+                    wait = wait.replace(/\f/g, ' ');
                     el.textContent = wait;
                     el.classList.remove('loading', 'soon', 'medium', 'late', 'error');
 
