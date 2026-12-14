@@ -267,32 +267,34 @@
     <script>
         const API_BASE = '/api/arrivi/';
 
-        async function fetchWaitTime(stopId, lineCode, direction) {
-            try {
-                const response = await fetch(API_BASE + stopId);
-                if (!response.ok) throw new Error('HTTP ' + response.status);
-                const data = await response.json();
-
-                // Find the line with matching code and direction
-                const line = data.lines?.find(item =>
-                    item.code === lineCode && item.direction === direction
-                );
-
-                return line && line.wait ? line.wait : 'N/D';
-            } catch (e) {
-                console.error('Fetch error for stop ' + stopId + ':', e);
-                return 'Errore: ' + e.message;
-            }
-        }
-
         async function updateAll() {
             const elements = document.querySelectorAll('.wait-time');
-            const promises = Array.from(elements).map(el => {
-                const stopId = el.dataset.stop;
-                const lineCode = el.dataset.line;
-                const direction = el.dataset.direction;
 
-                return fetchWaitTime(stopId, lineCode, direction).then(wait => {
+            // Collect unique stop IDs from all elements
+            const stopIds = [...new Set(Array.from(elements).map(el => el.dataset.stop))];
+
+            // Single batch request for all stops
+            try {
+                const response = await fetch(API_BASE + 'batch', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ stops: stopIds })
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const allData = await response.json();
+
+                // Update each element with its data
+                const promises = Array.from(elements).map(el => {
+                    const stopId = el.dataset.stop;
+                    const lineCode = el.dataset.line;
+                    const direction = el.dataset.direction;
+
+                    const stopData = allData[stopId];
+                    const line = stopData?.lines?.find(item =>
+                        item.code === lineCode && item.direction === direction
+                    );
+                    let wait = line && line.wait ? line.wait : 'N/D';
+
                     // Fix form feed character \f (ASCII 12) that appears as up arrow
                     wait = wait.replace(/\f/g, ' ');
                     el.textContent = wait;
@@ -315,17 +317,25 @@
                         }
                     }
                 });
-            });
 
-            await Promise.all(promises);
+                await Promise.all(promises);
+            } catch (e) {
+                console.error('Batch fetch error:', e);
+                elements.forEach(el => {
+                    el.textContent = 'Errore';
+                    el.classList.remove('loading');
+                    el.classList.add('late');
+                });
+            }
+
             document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('it-IT');
         }
 
         // Initial load
         updateAll();
 
-        // Auto-refresh every 2 seconds
-        setInterval(updateAll, 2000);
+        // Auto-refresh every 5 seconds (reduced frequency)
+        setInterval(updateAll, 5000);
     </script>
 </body>
 </html>
